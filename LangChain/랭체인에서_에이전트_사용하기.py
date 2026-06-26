@@ -57,7 +57,7 @@ conversational_agent.invoke("에드시런은 누구이며 2025년 현재 나이�
 
 #Self Ask With Search Agent 사용
 from langsmith import Client as LangSmithClient
-from langchain_classic.agents import AgentExecutor, create_self_ask_with_search_agent
+from langchain.agents import AgentExecutor, create_self_ask_with_search_agent
 from langchain_community.tools.tavily_search import TavilyAnswer
 
 

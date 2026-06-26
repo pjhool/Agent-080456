@@ -35,7 +35,7 @@ client = Client()
 # In[ ]:
 
 
-from langchain_classic.agents import AgentExecutor, create_react_agent
+from langchain.agents import AgentExecutor, create_react_agent
 from langchain_community.tools import DuckDuckGoSearchResults
 from langchain_mistralai import ChatMistralAI
 from langchain_core.prompts import PromptTemplate

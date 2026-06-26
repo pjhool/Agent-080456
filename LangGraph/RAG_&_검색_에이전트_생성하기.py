@@ -4,7 +4,7 @@
 # In[ ]:
 
 
-#get_ipython().system('pip install -U langchain_community tiktoken langchainhub chromadb langchain langgraph tavily-python langchain_mistralai python-dotenv "httpx==0.27.2"')
+#get_ipython().system('pip install -U langchain_community langchain-text-splitters tiktoken langchainhub chromadb langchain langgraph tavily-python langchain_mistralai python-dotenv "httpx==0.27.2"')
 
 
 # In[ ]:
@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 # .env 파일에서 환경 변수 로드
 load_dotenv()
 
-from langchain_classic.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.document_loaders import WebBaseLoader # 웹에서 데이터를 가져옵니다
 from langchain_community.vectorstores import Chroma # 텍스트 데이터를 벡터화하고 검색 가능한 벡터 저장소를 구축합니다
 from langchain_mistralai import ChatMistralAI
@@ -114,7 +114,7 @@ def retrieve(state: GraphState) -> Dict[str, Any]: # 질문과 검색된 문서�
 # In[ ]:
 
 
-from langchain_classic.prompts import PromptTemplate # LLM에 제공할 프롬프트를 템플릿 형식으로 정의
+from langchain_core.prompts import PromptTemplate # LLM에 제공할 프롬프트를 템플릿 형식으로 정의
 from langchain_core.output_parsers import JsonOutputParser # LLM에서 생성된 출력값을 JSON 형식으로 파싱
 prompt = PromptTemplate(
     template="""<|begin_of_text|><|start_header_id|>system<|end_header_id|> 당신은 사용자의 질문과 검색된 문서의 관련성을 평가하는 봇입니다. 문서에 사용자의 질문과 관련된 키워드가 포함되어 있다면, 이를 관련성이 있다고 평가하세요.
@@ -159,7 +159,7 @@ def relevant_documents(state: GraphState) -> Dict[str, Any]:
 
 
 from langchain_community.tools.tavily_search import TavilySearchResults
-from langchain_classic.schema import Document
+from langchain_core.documents import Document
 
 searching_tool = TavilySearchResults(k=3) # 검색 결과 중 상위 3개의 문서를 반환
 
