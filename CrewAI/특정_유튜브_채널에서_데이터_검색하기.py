@@ -1,15 +1,3 @@
-
-# coding: utf-8
-
-# In[1]:
-
-
-get_ipython().system("pip install 'crewai[tools]' python-dotenv")
-
-
-# In[2]:
-
-
 import os
 from dotenv import load_dotenv
 
@@ -20,15 +8,9 @@ load_dotenv()
 # .env 파일에 MISTRAL_API_KEY를 설정하세요
 
 
-# In[3]:
-
-
 from crewai_tools import YoutubeChannelSearchTool
 # 특정 유튜브 채널에서 데이터 검색하기.
 yt_tool = YoutubeChannelSearchTool(youtube_channel_handle='@AI-km1yn')
-
-
-# In[5]:
 
 
 from crewai import Agent, LLM
@@ -66,9 +48,6 @@ answer = Agent(
 ) # answer 에이전트, searching 에이전트가 수집한 정보를 바탕으로 기사를 작성합니다.
 
 
-# In[6]:
-
-
 from crewai import Task
 search_task = Task(
 	description=(
@@ -92,9 +71,6 @@ answer_task = Task(
 ) # answer_task는 search_task에서 수집된 정보를 바탕으로 {topic}에 대한 기사를 작성합니다
 
 
-# In[7]:
-
-
 from crewai import Crew,Process
 crew = Crew( # Crew 객체 생성
 	agents=[searching, answer],
@@ -108,4 +84,3 @@ crew = Crew( # Crew 객체 생성
 
 result = crew.kickoff(inputs={'topic': 'AI Agent가 무엇인가요?'}) # 작업 실행
 print(result)
-

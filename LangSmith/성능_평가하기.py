@@ -1,15 +1,3 @@
-
-# coding: utf-8
-
-# In[1]:
-
-
-get_ipython().system('pip install langchain_mistralai langgraph langsmith langchain_community python-dotenv "httpx==0.27.2"')
-
-
-# In[2]:
-
-
 import os
 from dotenv import load_dotenv
 
@@ -29,18 +17,12 @@ from langsmith import Client
 # - MISTRAL_API_KEY
 
 
-# In[4]:
-
-
 prompt = ChatPromptTemplate.from_messages(
     [
         ("system", "당신은 질문에 답변하는 봇입니다"),
         ("user", "Question:{question}\nContext:{context}")
     ]
 ) # 대화형 템플릿 정의
-
-
-# In[5]:
 
 
 # Mistral 사용
@@ -50,22 +32,13 @@ output_parser = StrOutputParser() # 출력을 파싱(구문 분석)하여 특정
 chain = prompt | model | output_parser  # 프롬프트 → 모델 → 출력 파서로 이어지는 작업 흐름을 정의
 
 
-# In[6]:
-
-
 question = ["AI Agent란?", "AI Agent의 역할은?", "AI Agent 사용 방법은?"]
 context = "" # 질문과 관련된 추가 정보를 제공하기 위한 변수로 공란("")로 두었기 때문에 특정 맥락 정보가 없는 상태를 나타냅니다
-
-
-# In[ ]:
 
 
 for q in question: # question 리스트에 포함된 질문들을 순회하며 하나씩 처리
     print(chain.invoke({"question": q, "context": context})) # 입력 데이터(질의)를 처리
     print("\n")
-
-
-# In[ ]:
 
 
 correct_answers = (
@@ -75,13 +48,7 @@ correct_answers = (
 )
 
 
-# In[ ]:
-
-
 client = Client() # client 초기화
-
-
-# In[ ]:
 
 
 inputs = [
@@ -101,4 +68,3 @@ for input_prompt, output_answer in inputs:
       outputs={"answer": output_answer},
       dataset_id=dataset.id
   ) # 랭스미스 클라이언트를 사용해 데이터셋에 새로운 예제(앞에서 생성한 '질문-정답 쌍')를 추가
-

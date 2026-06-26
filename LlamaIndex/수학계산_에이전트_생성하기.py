@@ -1,15 +1,3 @@
-
-# coding: utf-8
-
-# In[1]:
-
-
-get_ipython().system('pip install llama-index langchain_community llama-index-llms-mistralai python-dotenv "httpx==0.27.2"')
-
-
-# In[2]:
-
-
 import os
 from dotenv import load_dotenv
 
@@ -19,9 +7,6 @@ load_dotenv()
 # API 키는 .env 파일에서 자동으로 로드됩니다
 # .env 파일에 다음 키를 설정하세요:
 # - MISTRAL_API_KEY
-
-
-# In[3]:
 
 
 from llama_index.core.tools import FunctionTool
@@ -43,9 +28,6 @@ divide_tool = FunctionTool.from_defaults(fn=divide) # divide 함수를 나누기
 tools = [multiply_tool, divide_tool] # 등록된 도구들을 리스트로 관리
 
 
-# In[4]:
-
-
 from llama_index.core.agent import ReActAgent
 from llama_index.llms.mistralai import MistralAI
 
@@ -56,4 +38,3 @@ agent = ReActAgent.from_tools(tools, llm=llm, verbose=True) # 도구와 LLM을 �
 
 response = agent.chat("(121 * 12) / 4 결과는?") # 에이전트에 질문
 print(f"Final Response: {response}")
-

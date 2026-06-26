@@ -1,15 +1,3 @@
-
-# coding: utf-8
-
-# In[1]:
-
-
-get_ipython().system('pip install langgraph langchain langchain_mistralai langchain_community python-dotenv "httpx==0.27.2"')
-
-
-# In[2]:
-
-
 import os
 from dotenv import load_dotenv
 
@@ -21,9 +9,6 @@ load_dotenv()
 # Mistral 사용
 from langchain_mistralai import ChatMistralAI
 llm = ChatMistralAI(model="mistral-large-latest", temperature=0, streaming=True)
-
-
-# In[22]:
 
 
 from langchain.prompts import PromptTemplate
@@ -61,9 +46,6 @@ def general_question(state): # 일반 질문에 대해 간결하고 일반적인
     return {"output": response}
 
 
-# In[23]:
-
-
 from langgraph.graph import StateGraph, END
 from typing import Annotated, TypedDict
 
@@ -94,25 +76,7 @@ workflow.add_edge("generic_agent", END)
 graph = workflow.compile()
 
 
-# In[24]:
-
-
-from IPython.display import Image, display
-
-try:
-    display(Image(graph.get_graph().draw_mermaid_png()))
-except Exception:
-    pass
-
-
-# In[25]:
-
-
 graph.invoke({"input" : "프롬프트란?"})
 
 
-# In[29]:
-
-
 graph.invoke({"input" : "숫자 입력을 요청하고, 숫자가 아닌 경우 '잘못된 입력'이라는 메시지를 출력하는 코드를 작성해주세요."})
-

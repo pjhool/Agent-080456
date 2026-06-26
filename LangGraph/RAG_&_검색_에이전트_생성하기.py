@@ -1,15 +1,3 @@
-
-# coding: utf-8
-
-# In[ ]:
-
-
-#get_ipython().system('pip install -U langchain_community langchain-text-splitters tiktoken langchainhub chromadb langchain langgraph tavily-python langchain_mistralai python-dotenv "httpx==0.27.2"')
-
-
-# In[ ]:
-
-
 import os
 from dotenv import load_dotenv
 
@@ -28,16 +16,10 @@ from langchain_mistralai import MistralAIEmbeddings
 from langsmith import Client as LangSmithClient # 랭체인의 허브 기능으로 사전 정의된 체인, 도구, 프롬프트 등을 사용
 
 
-# In[ ]:
-
-
 # API 키는 .env 파일에서 자동으로 로드됩니다
 # .env 파일에 다음 키를 설정하세요:
 # - TAVILY_API_KEY
 # - MISTRAL_API_KEY
-
-
-# In[ ]:
 
 
 # Mistral 사용
@@ -45,15 +27,9 @@ llm = ChatMistralAI(model="mistral-large-latest", temperature=0, streaming=True)
 embed_model = MistralAIEmbeddings(model="mistral-embed")
 
 
-# In[ ]:
-
-
 prompt = LangSmithClient().pull_prompt("rlm/rag-prompt", dangerously_pull_public_prompt=True)
 
 generation_chain = prompt | llm
-
-
-# In[ ]:
 
 
 urls = [
@@ -65,16 +41,10 @@ docs = [WebBaseLoader(url).load() for url in urls]
 docs_list = [item for sublist in docs for item in sublist]
 
 
-# In[ ]:
-
-
 text_splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
     chunk_size=512, chunk_overlap=0
 ) # 긴 텍스트 데이터를 일정한 크기의 청크(chunks)로 분할, 각 청크의 최대 크기를 512 토큰으로 설정
 doc_splits = text_splitter.split_documents(docs_list) # docs_list에 있는 텍스트 데이터를 chunk_size=512 크기로 분할
-
-
-# In[ ]:
 
 
 vectorstore = Chroma.from_documents(documents=doc_splits,
@@ -83,13 +53,7 @@ vectorstore = Chroma.from_documents(documents=doc_splits,
                                     embedding=embed_model) # 텍스트 문서를 벡터화하고 저장소를 생성
 
 
-# In[ ]:
-
-
 retriever = vectorstore.as_retriever(search_kwargs={"k": 2}) # 벡터 저장소를 검색할 수 있는 검색기(retriever) 생성
-
-
-# In[ ]:
 
 
 from typing_extensions import TypedDict # 딕셔너리의 구조와 데이터 타입을 명시적으로 정의
@@ -102,9 +66,6 @@ class GraphState(TypedDict): # 데이터의 상태를 표현한 딕셔너리 구
     documents : List[str] # 문서 데이터를 문자열의 리스트로 저장
 
 
-# In[ ]:
-
-
 from typing import Any, Dict
 
 def retrieve(state: GraphState) -> Dict[str, Any]: # 질문과 검색된 문서가 포함된 딕셔너리를 반환
@@ -113,9 +74,6 @@ def retrieve(state: GraphState) -> Dict[str, Any]: # 질문과 검색된 문서�
 
     documents = retriever.invoke(question) # retriever를 사용하여 저장소에서 관련 문서를 검색
     return {"documents": documents, "question": question}
-
-
-# In[ ]:
 
 
 from langchain_core.prompts import PromptTemplate # LLM에 제공할 프롬프트를 템플릿 형식으로 정의
@@ -132,9 +90,6 @@ prompt = PromptTemplate(
 ) # LLM이 작업을 수행하기 위한 지침
 
 retrieval_grader = prompt | llm | JsonOutputParser()
-
-
-# In[ ]:
 
 
 def relevant_documents(state: GraphState) -> Dict[str, Any]:
@@ -159,9 +114,6 @@ def relevant_documents(state: GraphState) -> Dict[str, Any]:
     return {"documents": filtered_docs, "question": question, "web_search": web_search}
 
 
-# In[ ]:
-
-
 from langchain_community.tools.tavily_search import TavilySearchResults
 from langchain_core.documents import Document
 
@@ -182,9 +134,6 @@ def websearch(state: GraphState) -> Dict[str, Any]: # 검색된 문서와 질문
     return {"documents": documents, "question": question}
 
 
-# In[ ]:
-
-
 def write(state: GraphState) -> Dict[str, Any]: # 현재 상태(GraphState)에서 질문과 문서를 추출
     print("---답변 생성---")
     question = state["question"]
@@ -192,9 +141,6 @@ def write(state: GraphState) -> Dict[str, Any]: # 현재 상태(GraphState)에�
 
     generation = generation_chain.invoke({"context": documents, "question": question}) # generation_chain을 호출하여 문서(context)와 질문(question)을 입력으로 답변 생성
     return {"documents": documents, "question": question, "generation": generation}
-
-
-# In[ ]:
 
 
 def decide_to_write(state):
@@ -210,16 +156,10 @@ def decide_to_write(state):
         return WRITE
 
 
-# In[ ]:
-
-
 RETRIEVE = "retrieve" # 데이터를 검색
 RELEVANT_DOCUMENTS = "relevant_documents" # 검색된 문서를 평가
 WRITE = "write"
 WEBSEARCH = "websearch"
-
-
-# In[ ]:
 
 
 from langgraph.graph import END, StateGraph
@@ -247,24 +187,9 @@ workflow.add_edge(WRITE, END) # 작업 종료
 app = workflow.compile() # 정의된 워크플로우를 컴파일하여 실행 가능한 상태로 만듭니다
 
 
-# In[ ]:
-
-
-from IPython.display import Image, display
-
-try:
-    display(Image(app.get_graph().draw_mermaid_png())) # 정의된 워크플로우(app)의 그래프를 가져와 PNG 이미지로 변환
-except Exception:
-    pass
-
-
-# In[ ]:
-
-
 from pprint import pprint
 inputs = {"question": "프롬프트 엔지니어링이란?"} # 워크폴로우 실행에 필요한 입력 데이터
 for output in app.stream(inputs): # 스트리밍 방식으로 결과를 생성
     for key, value in output.items():
         pprint(f"Finished running: {key}:")
 pprint(value["generation"])
-

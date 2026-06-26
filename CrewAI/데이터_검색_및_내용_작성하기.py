@@ -1,16 +1,3 @@
-
-# coding: utf-8
-
-# In[1]:
-
-
-#get_ipython().system("pip install 'crewai[tools]' python-dotenv")
-# [tools] 옵션은 CrewAI에서 제공하는 추가적인 도구(plugins) 및 확장 기능을 설치합니다
-
-
-# In[2]:
-
-
 import os
 from dotenv import load_dotenv
 
@@ -22,9 +9,6 @@ load_dotenv()
 # - MISTRAL_API_KEY
 # - SERPER_API_KEY (검색 기능 사용 시)
 os.environ["SERPER_API_KEY"] = "" #serper 키 입력
-
-
-# In[3]:
 
 
 from crewai import Agent, LLM
@@ -64,9 +48,6 @@ answer = Agent(
 ) # answer 에이전트
 
 
-# In[5]:
-
-
 from crewai import Task # CrewAI에서 특정 작업을 정의하고 실행하는 데 사용되는 클래스
 
 search_task = Task(
@@ -90,9 +71,6 @@ answer_task = Task(
 ) # 두번째 작업, answer 에이전트를 사용하여 {topic}에 대한 기사를 작성
 
 
-# In[6]:
-
-
 from crewai import Crew, Process
 crew = Crew( # Crew 객체 설정
   agents=[searching, answer], # Crew 객체에 포함된 에이전트 리스트
@@ -105,9 +83,5 @@ crew = Crew( # Crew 객체 설정
 )
 
 
-# In[7]:
-
-
 result = crew.kickoff(inputs={'topic': 'AI 에이전트가 AI 산업에 미치는 영향은?'}) # Crew 객체에 정의된 작업과 에이전트를 실행
 print(result)
-

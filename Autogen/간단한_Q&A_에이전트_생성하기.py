@@ -1,15 +1,3 @@
-
-# coding: utf-8
-
-# In[1]:
-
-
-#get_ipython().system('pip install autogen python-dotenv "httpx==0.27.2"')
-
-
-# In[2]:
-
-
 import autogen
 from autogen import AssistantAgent, UserProxyAgent
 import os
@@ -29,9 +17,6 @@ llm_config = {
 }
 
 
-# In[3]:
-
-
 assistant = AssistantAgent("assistant", llm_config=llm_config) # AssistantAgent를 생성
 
 # UserProxyAgent를 생성
@@ -40,11 +25,7 @@ proxy = UserProxyAgent(
 ) #autogen.coding.LocalCommandLineCodeExecutor: AutoGen 프레임워크에서 제공하는 코드 실행을 담당하는 컴포넌트
 
 
-# In[4]:
-
-
 proxy.initiate_chat(
     assistant,
     message="1부터 10000까지 소수의 개수를 세는 코드를 알려줘.",
 ) # proxy 객체를 사용하여 assistant 에이전트와의 대화를 시작합니다
-

@@ -1,15 +1,3 @@
-
-# coding: utf-8
-
-# In[1]:
-
-
-#get_ipython().system('pip install autogen python-dotenv "httpx==0.27.2"')
-
-
-# In[3]:
-
-
 import autogen
 from autogen import AssistantAgent, UserProxyAgent
 from autogen.coding import LocalCommandLineCodeExecutor # 컴퓨터에서 명령어를 실행하고 그 결과를 가져오는 클래스
@@ -34,9 +22,6 @@ llm_config = {
     "config_list": config_list, # config_list를 사용하여 API 키와 모델 정보를 전달
     "timeout": 160, # 요청이 처리될 최대 시간(초)
 }
-
-
-# In[13]:
 
 
 # 운동화 신제품 광고를 위해 공통, 제품 디자인팀, 마케팅 팀의 의견 제시
@@ -89,9 +74,6 @@ pm_prompt =  '''
 pm_prompt += task
 
 
-# In[14]:
-
-
 user_proxy = UserProxyAgent(
     name="proxy",
     system_message = "Hub for User and AssistantAgent", # 사용자와 AssistantAgent간의 허브 역할
@@ -123,9 +105,6 @@ pm_agent = AssistantAgent(
 ) # 홍보 pm으로서 다른 에이전트의 작업을 관리하고 결과를 조정 (PM)
 
 
-# In[15]:
-
-
 def state_transition(latest_speaker, groupchat): # latest_speaker: 대화에서 마지막으로 발언한 에이전트(현재 상태), groupchat: 대화의 전체 컨텍스트를 담고 있는 객체
    messages = groupchat.messages
 
@@ -139,9 +118,6 @@ def state_transition(latest_speaker, groupchat): # latest_speaker: 대화에서 
        return None # 마지막 화자가 pm_agent라면 더 이상 상태 전환이 없으며, None을 반환하여 대화가 종료
 
 
-# In[16]:
-
-
 groupchat = autogen.GroupChat(
     agents=[user_proxy, design_agent, marketing_agent, pm_agent], # 대화에 참여하는 에이전트들의 리스트
     messages=[], # 초기 메시지의 리스트로, 비어 있는 상태([])로 시작
@@ -153,4 +129,3 @@ manager = autogen.GroupChatManager(groupchat=groupchat, llm_config=llm_config) #
 user_proxy.initiate_chat(
     manager, message="이 비즈니스 요구 사항을 기반으로 최상의 운동화 광고 전략을 제안하세요."
 ) # 대화 시작 (user_proxy가 초기 메시지를 보냄으로써 대화가 시작)
-

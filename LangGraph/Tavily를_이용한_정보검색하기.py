@@ -1,15 +1,3 @@
-
-# coding: utf-8
-
-# In[1]:
-
-
-get_ipython().system('pip install langgraph langchain langchain_mistralai tavily-python langchain_community python-dotenv "httpx==0.27.2"')
-
-
-# In[2]:
-
-
 import os
 from dotenv import load_dotenv
 
@@ -22,17 +10,11 @@ load_dotenv()
 # - MISTRAL_API_KEY
 
 
-# In[3]:
-
-
 from langchain_community.tools.tavily_search import TavilySearchResults
 from langgraph.prebuilt import ToolExecutor
 
 tools = [TavilySearchResults(max_results=1)] # 도구 설정, 'max_results=1'은 검색 결과에서 최대 1개의 결과만 반환하도록 설정한다는 의미입니다
 tool_executor = ToolExecutor(tools) # 도구를 실행할 수 있는 객체를 생성
-
-
-# In[4]:
 
 
 from langchain_mistralai import ChatMistralAI
@@ -41,17 +23,11 @@ from langchain_mistralai import ChatMistralAI
 model = ChatMistralAI(model="mistral-large-latest", temperature=0, streaming=True)
 
 
-# In[5]:
-
-
 from typing import TypedDict, Annotated
 from langgraph.graph.message import add_messages
 
 class AgentState(TypedDict): # 에이전트 상태 정의 (AgentState 클래스는 딕셔너리처럼 동작)
     messages: Annotated[list, add_messages]
-
-
-# In[6]:
 
 
 from langgraph.prebuilt import ToolInvocation # 특정 도구를 호출하기 위해 필요한 정보(도구 이름과 입력값)를 캡슐화하는 LangGraph 클래스
@@ -84,9 +60,6 @@ def call_tool(state): # 도구 호출
     return {"messages": [function_message]}
 
 
-# In[7]:
-
-
 from langgraph.graph import StateGraph, START, END
 
 workflow = StateGraph(AgentState) # 워크플로우 초기화
@@ -108,22 +81,7 @@ workflow.add_edge('tools', 'agent') # 작업이 반복적으로 실행될 수 �
 graph = workflow.compile() # 정의된 워크플로우를 실행 가능한 형태로 컴파일합니다
 
 
-# In[8]:
-
-
-from IPython.display import Image, display
-
-try:
-    display(Image(graph.get_graph().draw_mermaid_png())) # 그래프로 시각화
-except Exception: # 예외 처리
-    pass
-
-
-# In[9]:
-
-
 from langchain_core.messages import HumanMessage # HumanMessage: 사용자가 입력한 메시지를 나타내는 객체
 
 inputs = {"messages": [HumanMessage(content="인간의 경제적 활동과 날씨의 관계는?")]} # 사용자 입력 데이터
 graph.invoke(inputs) # 워크플로우 실행
-

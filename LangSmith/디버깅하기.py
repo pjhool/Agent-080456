@@ -1,15 +1,3 @@
-
-# coding: utf-8
-
-# In[ ]:
-
-
-get_ipython().system('pip install langchain langsmith langchainhub langchain_mistralai tiktoken pandas duckduckgo-search langchain_community python-dotenv "httpx==0.27.2"')
-
-
-# In[ ]:
-
-
 import os
 from dotenv import load_dotenv
 
@@ -25,14 +13,8 @@ load_dotenv()
 # - MISTRAL_API_KEY
 
 
-# In[ ]:
-
-
 from langsmith import Client
 client = Client()
-
-
-# In[ ]:
 
 
 from langchain.agents import AgentExecutor, create_react_agent
@@ -81,9 +63,5 @@ agent_executor = AgentExecutor(
 )  # ReAct 에이전트를 생성
 
 
-# In[ ]:
-
-
 response = agent_executor.invoke({"input": "LLM과 Agent의 관계는?"})  # 에이전트 실행하여 답변 생성
 print(response)
-

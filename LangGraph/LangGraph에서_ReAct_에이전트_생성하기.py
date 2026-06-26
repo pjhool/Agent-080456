@@ -1,15 +1,3 @@
-
-# coding: utf-8
-
-# In[ ]:
-
-
-get_ipython().system('pip install langgraph langchain-community langchain_mistralai tavily-python python-dotenv "httpx==0.27.2"')
-
-
-# In[ ]:
-
-
 import os
 from dotenv import load_dotenv
 
@@ -22,15 +10,9 @@ load_dotenv()
 # - MISTRAL_API_KEY
 
 
-# In[ ]:
-
-
 from langchain_community.tools.tavily_search import TavilySearchResults
 
 tools = [TavilySearchResults(max_results=3)] # 검색 결과의 최대 개수를 3개로 설정
-
-
-# In[ ]:
 
 
 from langchain_mistralai import ChatMistralAI
@@ -42,13 +24,7 @@ llm = ChatMistralAI(model="mistral-large-latest", temperature=0) # LLM 초기화
 agent_executor = create_react_agent(llm, tools) # ReAct 에이전트 생성
 
 
-# In[ ]:
-
-
 agent_executor.invoke({"messages": [("user", "날씨와 아이스크림 판매량 관계는?")]}) # 에이전트 실행
-
-
-# In[ ]:
 
 
 import operator # 함수형 프로그래밍을 지원하기 위한 모듈
@@ -62,9 +38,6 @@ class PlanExecute(TypedDict): # 데이터 구조 정의
     response: str # 최종 결과나 응답 데이터
 
 
-# In[ ]:
-
-
 from pydantic import BaseModel, Field
 # pydantic: 데이터를 구조화하고 유효성을 검사하는 라이브러리
 # BaseModel: 데이터 모델을 정의하고, 데이터의 유효성을 검사하는 데 사용
@@ -74,9 +47,6 @@ class Plan(BaseModel):
     steps: List[str] = Field(
         description="따라야 할 다양한 단계를 정렬된 순서로 작성하세요"
     ) # 계획을 구성하는 여러 단계의 필드 정의
-
-
-# In[ ]:
 
 
 from langchain_core.prompts import ChatPromptTemplate
@@ -103,9 +73,6 @@ first_prompt = ChatPromptTemplate.from_messages(
 first_planner = first_prompt | llm.with_structured_output(Plan) # first_prompt(프롬프트 템플릿)과 Gemini 모델을 결합하여 프롬프트를 기반으로 응답을 생성
 
 
-# In[ ]:
-
-
 first_planner.invoke(
     {
         "messages": [
@@ -113,9 +80,6 @@ first_planner.invoke(
         ]
     }
 )
-
-
-# In[ ]:
 
 
 from typing import Union # 타입 힌트를 정의할 때 사용
@@ -158,9 +122,6 @@ edited_prompt = ChatPromptTemplate.from_template(
 edited_planner = edited_prompt | llm.with_structured_output(Act) # 에이전트 생성하되 모델의 출력 결과를 Act 데이터 모델의 형식에 맞게 반환
 
 
-# In[ ]:
-
-
 from typing import Literal # 특정 값 집합으로 타입을 제한하는 타입 힌트
 from langgraph.graph import END # 랭그래프에서 워크플로우 종료를 나타내는 상수
 
@@ -198,9 +159,6 @@ def should_end(state: PlanExecute): # 워크플로우 종료 여부를 결정하
         return "agent"
 
 
-# In[ ]:
-
-
 from langgraph.graph import StateGraph, START # START는 워크플로우의 시작 상태를 나타내는 상수입니다
 
 workflow = StateGraph(PlanExecute) # 워크플로우 정의
@@ -221,21 +179,9 @@ workflow.add_conditional_edges(
 graph = workflow.compile() # 정의된 워크플로우를 실행 가능한 형태로 변환
 
 
-# In[ ]:
-
-
-from IPython.display import Image, display
-
-display(Image(graph.get_graph(xray=True).draw_mermaid_png())) # 워크플로우 가시화
-
-
-# In[ ]:
-
-
 config = {"recursion_limit": 10} # 최대 10번의 워크플로우의 재귀 호출 허용
 inputs = {"input": "일본 온천 여행하기 좋은 계절은?"}
 async for event in graph.astream(inputs, config=config): # 워크플로우를 비동기적으로 실행
     for k, v in event.items(): # 워크플로우의 현재 상태("planner", "agent", "replan") 및 결과를 나타내는 딕셔너리
         if k != "__end__": # 상태가 "__end__"이 아닐 경우, 출력 데이터를 콘솔에 출력
             print(v)
-
