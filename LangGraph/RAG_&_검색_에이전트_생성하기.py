@@ -16,6 +16,10 @@ from dotenv import load_dotenv
 # .env 파일에서 환경 변수 로드
 load_dotenv()
 
+# USER_AGENT 경고 방지
+if not os.environ.get("USER_AGENT"):
+    os.environ["USER_AGENT"] = "langchain-rag-agent/1.0"
+
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.document_loaders import WebBaseLoader # 웹에서 데이터를 가져옵니다
 from langchain_community.vectorstores import Chroma # 텍스트 데이터를 벡터화하고 검색 가능한 벡터 저장소를 구축합니다
@@ -44,7 +48,7 @@ embed_model = MistralAIEmbeddings(model="mistral-embed")
 # In[ ]:
 
 
-prompt = LangSmithClient().pull_prompt("rlm/rag-prompt")
+prompt = LangSmithClient().pull_prompt("rlm/rag-prompt", dangerously_pull_public_prompt=True)
 
 generation_chain = prompt | llm
 

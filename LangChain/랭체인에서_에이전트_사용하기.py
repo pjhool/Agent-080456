@@ -72,7 +72,7 @@ from langchain_community.tools.tavily_search import TavilyAnswer
 
 
 tools = [TavilyAnswer(max_results=5, name="Intermediate Answer")] # 도구 이름을 설정하여 나중에 에이전트가 이 도구를 참조할 때 사용
-prompt = LangSmithClient().pull_prompt("hwchase17/self-ask-with-search") # 랭체인에서 제공하는 프롬프트 허브에서 self-ask-with-search 프롬프트를 가져옵니
+prompt = LangSmithClient().pull_prompt("hwchase17/self-ask-with-search", dangerously_pull_public_prompt=True) # 랭체인에서 제공하는 프롬프트 허브에서 self-ask-with-search 프롬프트를 가져옵니
 
 agent = create_self_ask_with_search_agent(llm, tools, prompt) # "Self Ask With Search" 기능을 구현하는 에이전트를 생성
 
